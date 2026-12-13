@@ -27,6 +27,20 @@ There is no build step and no server code. It's plain HTML and JavaScript, with 
 
 A unit outlined in red overlaps another unit or sticks out of the room.
 
+### On a tablet or phone (e.g. Galaxy Z Fold)
+
+On screens narrower than about 1280 px, and on touch screens, the screen shows only the **2D plan** or the **3D view**. Switch between them at the top right. Everything else is in the sidebar on the left:
+
+| Icon | Opens |
+|---|---|
+| ＋ Add | Equipment catalog. Tap an item to add it, then drag it into place |
+| ✎ Edit | The selected unit's size, position, price and notes. With nothing selected, it shows the room and project details |
+| ☰ List | Equipment list with totals |
+| ⋯ More | Projects, Blueprint / PDF, exports, catalog management, settings and backup |
+| ↶ ↷ | Undo / redo |
+
+Tap a unit to get a floating bar with **rotate, duplicate, edit and delete**. Pinch with two fingers to zoom the plan, and drag empty floor to pan. Tap empty floor to close the open panel. In 3D, drag to orbit and pinch to zoom.
+
 ## Loading your own equipment
 
 Open **📦 Catalog → Import CSV / JSON**. In Excel, save the sheet as CSV. Semicolons, commas and decimal commas all work.

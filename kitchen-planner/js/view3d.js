@@ -206,7 +206,9 @@ export class View3D {
   fit(view = "persp") {
     const r = this.room;
     if (!r) return;
-    const cx = r.w / 2000, cz = r.d / 2000, span = Math.max(r.w, r.d) / 1000;
+    const cx = r.w / 2000, cz = r.d / 2000;
+    // step back on tall (portrait) screens so the whole room stays in view
+    const span = (Math.max(r.w, r.d) / 1000) * Math.pow(Math.max(1, 1 / (this.camera.aspect || 1)), 1.5);
     this.controls.target.set(cx, 0.6, cz);
     if (view === "top") this.camera.position.set(cx, span * 1.55, cz + 0.001);
     else if (view === "front") this.camera.position.set(cx, 1.7, cz + span * 1.15);
