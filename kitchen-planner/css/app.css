@@ -182,8 +182,99 @@ code { background: #f1f3f6; padding: 1px 5px; border-radius: 4px; font-size: 12.
 .titleblock div:last-child { border-right: 0; }
 .titleblock span { display: block; font-size: 7pt; color: #444; text-transform: uppercase; }
 
-@media (max-width: 1100px) {
-  #app { grid-template-columns: 220px 1fr; grid-template-areas: "top top" "left stage" "right right" "bom bom"; grid-template-rows: auto 1fr auto auto; }
-  aside.right { max-height: 40vh; border-left: 0; border-top: 1px solid var(--line); }
-  #stage.view-split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+/* desktop: the tablet-only pieces stay hidden */
+.rail, .drawer, .menu-panel, .selbar { display: none; }
+#stage { position: relative; }
+
+/* ---------- compact layout (tablets such as the Galaxy Fold, phones, narrow windows) ----------
+   body.compact is set from JS. Only the 2D or 3D view fills the screen; every other
+   option lives behind the icon sidebar and opens in a slide-out panel. */
+body.compact { font-size: 15px; }
+body.compact #app {
+  grid-template-columns: 64px 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "top top" "rail stage";
+  height: 100dvh;
+}
+body.compact .topbar { padding: 6px 8px; gap: 8px; flex-wrap: nowrap; }
+body.compact .topbar .brand,
+body.compact .topbar .tb-group,
+body.compact #viewSeg [data-view="split"] { display: none; }
+body.compact .proj-name { flex: 1; width: auto; min-width: 0; }
+body.compact #viewSeg { margin-left: auto; }
+body.compact #viewSeg button { padding: 8px 18px; font-weight: 600; }
+body.compact aside.left, body.compact aside.right, body.compact .bom { display: none; }
+body.compact .in-drawer { display: flex !important; }
+
+body.compact .rail {
+  grid-area: rail; display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+  background: #1f2a37; padding: 8px 6px; overflow-y: auto;
+}
+.rail button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0;
+  background: transparent; border: 0; color: #c9d3df; border-radius: 10px;
+}
+.rail button:hover { background: #2c3a4b; }
+.rail button.on { background: var(--accent); color: #fff; }
+.rail button:disabled { opacity: .35; }
+.rail .ic { font-size: 22px; line-height: 1; }
+.rail .lb { font-size: 11px; }
+.rail-sep { height: 1px; background: #3b4b5f; margin: 6px 4px; }
+
+body.compact .drawer {
+  display: flex; flex-direction: column; position: fixed; z-index: 60;
+  top: var(--top-h, 0px); bottom: 0; left: 64px; width: min(400px, calc(100vw - 64px));
+  background: #fff; box-shadow: 6px 0 24px rgba(0,0,0,.18);
+  transform: translateX(calc(-100% - 70px)); transition: transform .22s ease;
+}
+body.compact.drawer-open .drawer { transform: none; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.drawer-head b { font-size: 16px; }
+.drawer-head button { font-size: 18px; padding: 4px 12px; }
+.drawer-body { flex: 1; overflow: auto; display: flex; min-height: 0; }
+.drawer-body > * { flex: 1; min-width: 0; }
+.drawer-body aside { border: 0 !important; flex-direction: column; max-height: none; overflow: auto; }
+.drawer-body aside.left .panel-title { display: none; }
+.drawer-body .bom { border: 0; flex-direction: column; overflow: auto; }
+.drawer-body .bom-head { cursor: default; color: var(--muted); }
+.drawer-body .bom-head span:first-child { display: none; }
+.drawer-body .bom-body { display: block; max-height: none; overflow: visible; }
+.drawer-body .bom table.grid { font-size: 13px; }
+body.compact .drawer:has(.bom) { width: min(560px, calc(100vw - 64px)); }
+.drawer-body .bom th:nth-child(4), .drawer-body .bom td:nth-child(4),
+.drawer-body .bom th:nth-child(6), .drawer-body .bom td:nth-child(6) { display: none; }
+.drawer-body .bom td.num { white-space: nowrap; }
+body.compact .kbd-tips { display: none; }
+
+.drawer-body .menu-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; overflow: auto; }
+.menu-panel button { text-align: left; padding: 12px 14px; font-size: 15px; }
+.mp-group { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; margin-top: 6px; }
+
+/* bigger touch targets */
+body.compact button { min-height: 40px; }
+body.compact input, body.compact select, body.compact textarea { font-size: 16px; min-height: 40px; } /* 16px stops zoom-on-focus */
+body.compact .cat-item { padding: 10px; }
+body.compact .pane-tools { gap: 8px; }
+body.compact .pane-tools label { font-size: 14px; }
+body.compact .pane-tools input[type=checkbox] { width: 20px; height: 20px; min-height: 0; }
+body.compact .coords { display: none; }
+body.compact .hint { display: none; }
+
+/* floating actions for the selected unit */
+body.compact .selbar {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20;
+  display: none; align-items: center; gap: 6px; padding: 6px 8px; max-width: calc(100% - 20px);
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+}
+body.compact .selbar.show { display: flex; }
+.selbar button { font-size: 20px; min-width: 48px; }
+.selbar-name { font-weight: 600; font-size: 14px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+
+body.compact .modal-box { width: 96vw; max-height: 94dvh; padding: 14px; }
+body.compact .modal-box table.grid { font-size: 13px; }
+
+@media (max-width: 520px) {
+  body.compact #app { grid-template-columns: 54px 1fr; }
+  body.compact .drawer { left: 54px; width: calc(100vw - 54px); }
+  .rail .lb { font-size: 10px; }
 }

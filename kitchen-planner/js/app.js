@@ -187,26 +187,68 @@ function snapToWall(it, nx, ny) {
   if (side === "right") { it.y = clamp(ny, room.d); it.x = room.w + T / 2; it.rot = 90; }
 }
 
+// Pointer handling: one finger/mouse drags a unit or pans; two fingers pinch-zoom and pan.
+const pointers = new Map();
+let pinch = null;
+function startPinch() {
+  const [a, b] = [...pointers.values()];
+  const r = svg.getBoundingClientRect();
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  pinch = {
+    d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+    vb0: { ...vb },
+    // plan point under the fingers' midpoint at the start
+    p0: { x: vb.x + ((mid.x - r.left) / r.width) * vb.w, y: vb.y + ((mid.y - r.top) / r.height) * vb.h },
+  };
+}
 svg.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 && e.button !== 1) return;
   svg.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    // a second finger turns any drag into a pinch; undo a half-done unit move
+    if (dragging && dragging.kind === "item" && dragging.moved) {
+      project = JSON.parse(dragging.before);
+      projects[project.id] = project;
+    }
+    dragging = null;
+    svg.classList.remove("panning");
+    startPinch();
+    render2D();
+    return;
+  }
+  if (pointers.size > 2) return;
   const g = e.target.closest(".item");
   const p = svgPoint(e);
   if (g && e.button === 0) {
     const it = project.items.find((i) => i.id === g.dataset.id);
     if (!it) return;
     if (selectedId !== it.id) { selectedId = it.id; refresh({ no3d: true }); v3.setSelected(selectedId); }
-    dragging = { kind: "item", it, dx: p.x - it.x, dy: p.y - it.y, before: snapshot(), moved: false };
+    dragging = { kind: "item", it, dx: p.x - it.x, dy: p.y - it.y, before: snapshot(), moved: false, sx: e.clientX, sy: e.clientY };
   } else {
     dragging = { kind: "pan", sx: e.clientX, sy: e.clientY, vb: { ...vb }, moved: false };
     svg.classList.add("panning");
   }
 });
 svg.addEventListener("pointermove", (e) => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const r = svg.getBoundingClientRect();
+    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const w = Math.max(500, Math.min(200000, pinch.vb0.w * (pinch.d0 / d)));
+    const h = pinch.vb0.h * (w / pinch.vb0.w);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    vb = { x: pinch.p0.x - ((mid.x - r.left) / r.width) * w, y: pinch.p0.y - ((mid.y - r.top) / r.height) * h, w, h };
+    applyVB();
+    return;
+  }
   const p = svgPoint(e);
   $("#coords").textContent = `x ${Math.round(p.x)}  y ${Math.round(p.y)} mm`;
   if (!dragging) return;
   if (dragging.kind === "item") {
+    // ignore finger jitter so a tap selects without nudging the unit
+    if (!dragging.moved && Math.abs(e.clientX - dragging.sx) + Math.abs(e.clientY - dragging.sy) < (e.pointerType === "touch" ? 8 : 2)) return;
     dragging.moved = true;
     snapMove(dragging.it, p.x - dragging.dx, p.y - dragging.dy);
     render2D();
@@ -219,14 +261,24 @@ svg.addEventListener("pointermove", (e) => {
     applyVB();
   }
 });
-svg.addEventListener("pointerup", () => {
+function pointerEnd(e) {
+  pointers.delete(e.pointerId);
+  if (pinch) {
+    if (pointers.size < 2) pinch = null;
+    return;
+  }
   if (!dragging) return;
   const d = dragging;
   dragging = null;
   svg.classList.remove("panning");
   if (d.kind === "item" && d.moved) commit(d.before);
-  if (d.kind === "pan" && !d.moved && selectedId) select(null);
-});
+  if (d.kind === "pan" && !d.moved) {
+    if (selectedId) select(null);
+    closeDrawer();
+  }
+}
+svg.addEventListener("pointerup", pointerEnd);
+svg.addEventListener("pointercancel", pointerEnd);
 svg.addEventListener("wheel", (e) => {
   e.preventDefault();
   zoomAt(e.deltaY > 0 ? 1.12 : 1 / 1.12, svgPoint(e));
@@ -343,6 +395,7 @@ function refresh(o = {}) {
   $("#projName").value = project.name;
   $("#btnUndo").disabled = !undoStack.length;
   $("#btnRedo").disabled = !redoStack.length;
+  updateSelBar();
   if (!o.no3d) update3D();
 }
 
@@ -434,7 +487,7 @@ function renderProps(liveOnly = false) {
       <div class="field"><label>SKU</label><input id="pSku" value="${esc(it.sku)}"></div>
       <div class="field full"><label>Note (shown in legend)</label><textarea id="pNote" rows="2">${esc(it.note || "")}</textarea></div>
     </div>
-    <p class="muted small">Tips: drag to move · <b>R</b> rotate · <b>Del</b> delete · <b>Ctrl+D</b> duplicate · arrows nudge 10 mm (Shift = 100 mm).</p>
+    <p class="muted small kbd-tips">Tips: drag to move · <b>R</b> rotate · <b>Del</b> delete · <b>Ctrl+D</b> duplicate · arrows nudge 10 mm (Shift = 100 mm).</p>
   </div>`;
 
   const on = (id, ev, fn) => { const x = $("#" + id); if (x) x.addEventListener(ev, fn); };
@@ -540,6 +593,7 @@ $("#bomBody").addEventListener("click", (e) => { const tr = e.target.closest("tr
 
 // ---------------------------------------------------------------- views & toolbar
 function setView(v) {
+  if (v === "split" && document.body.classList.contains("compact")) v = "2d";
   view = v;
   LS.set("view", v);
   $("#stage").className = "view-" + v;
@@ -574,6 +628,106 @@ document.addEventListener("keydown", (e) => {
     const s = e.shiftKey ? 100 : 10;
     nudge(e.key === "ArrowLeft" ? -s : e.key === "ArrowRight" ? s : 0, e.key === "ArrowUp" ? -s : e.key === "ArrowDown" ? s : 0);
   }
+});
+
+// ---------------------------------------------------------------- compact (tablet / phone) layout
+// Below ~1280 px, or on touch screens, only the 2D or 3D view stays on screen. Everything
+// else (catalog, properties, equipment list, project menu) opens from the icon sidebar
+// in a slide-out panel. The same DOM elements are moved into the panel, so all their
+// behaviour is shared with the desktop layout.
+const compactMQ = window.matchMedia("(max-width: 1279px), (pointer: coarse) and (max-width: 1600px)");
+const PANELS = {
+  equip: { el: $("aside.left"), title: "Add equipment" },
+  props: { el: $("#props"), title: "Edit" },
+  bom: { el: $("#bom"), title: "Equipment list" },
+  menu: { el: $("#menuPanel"), title: "Project & export" },
+};
+for (const p of Object.values(PANELS)) {
+  p.home = document.createComment("panel-home");
+  p.el.parentNode.insertBefore(p.home, p.el);
+}
+let openPanelName = null;
+const isCompact = () => document.body.classList.contains("compact");
+function openDrawer(name) {
+  if (openPanelName === name) return closeDrawer();
+  closeDrawer(true);
+  const p = PANELS[name];
+  openPanelName = name;
+  $("#drawerTitle").textContent = p.title;
+  $("#drawerBody").appendChild(p.el);
+  p.el.classList.add("in-drawer");
+  document.body.classList.add("drawer-open");
+  $$("#rail [data-panel]").forEach((b) => b.classList.toggle("on", b.dataset.panel === name));
+  if (name === "props") renderProps();
+  updateSelBar();
+}
+function closeDrawer(keepClass) {
+  if (!openPanelName) return;
+  const p = PANELS[openPanelName];
+  p.el.classList.remove("in-drawer");
+  p.home.parentNode.insertBefore(p.el, p.home.nextSibling);
+  openPanelName = null;
+  if (!keepClass) document.body.classList.remove("drawer-open");
+  $$("#rail [data-panel]").forEach((b) => b.classList.remove("on"));
+  updateSelBar();
+}
+function applyCompact() {
+  const c = compactMQ.matches;
+  document.body.classList.toggle("compact", c);
+  document.documentElement.style.setProperty("--top-h", $(".topbar").offsetHeight + "px");
+  if (!c) closeDrawer();
+  if (c && view === "split") setView("2d");
+  else setTimeout(() => { if (vb) fitPlan(); v3.resize(); }, 50);
+  updateSelBar();
+}
+compactMQ.addEventListener("change", applyCompact);
+// folding/unfolding or rotating the tablet: refit the plan and keep the panel under the top bar
+let resizeT;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    document.documentElement.style.setProperty("--top-h", $(".topbar").offsetHeight + "px");
+    if (isCompact()) { fitPlan(); v3.resize(); v3.fit(); }
+  }, 150);
+});
+$$("#rail [data-panel]").forEach((b) => (b.onclick = () => openDrawer(b.dataset.panel)));
+$("#rail [data-rail=undo]").onclick = undo;
+$("#rail [data-rail=redo]").onclick = redo;
+$("#drawerClose").onclick = () => closeDrawer();
+$("#menuPanel").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-go]");
+  if (!btn) return;
+  const go = btn.dataset.go;
+  closeDrawer();
+  if (go === "projects") showProjects();
+  else if (go === "print") printBlueprint();
+  else if (go === "catalog") showCatalogManager();
+  else if (go === "settings") $("#btnSettings").click();
+  else $(`#exportMenu [data-act="${go}"]`).click();
+});
+// adding from the catalog on a tablet: close the panel so the new unit is visible
+$("#catList").addEventListener("click", (e) => {
+  if (isCompact() && e.target.closest(".cat-item")) { closeDrawer(); toast("Added — drag it into place"); }
+});
+function updateSelBar() {
+  const it = selItem();
+  const show = isCompact() && it && !openPanelName;
+  $("#selBar").classList.toggle("show", !!show);
+  if (it) $("#selName").textContent = it.name;
+  const rot = $('#selBar [data-sel="rot"]');
+  rot.style.display = it && (it.type === "door" || it.type === "window") ? "none" : "";
+  $("#rail [data-rail=undo]").disabled = !undoStack.length;
+  $("#rail [data-rail=redo]").disabled = !redoStack.length;
+  if (openPanelName === "props") $("#drawerTitle").textContent = it ? "Edit unit" : "Room & project";
+}
+$("#selBar").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-sel]");
+  if (!btn) return;
+  const a = btn.dataset.sel;
+  if (a === "rot") rotateSel(90);
+  if (a === "dup") duplicateSel();
+  if (a === "del") deleteSel();
+  if (a === "edit") openDrawer("props");
 });
 
 // ---------------------------------------------------------------- modal helpers
@@ -937,6 +1091,7 @@ $("#btnSettings").onclick = () => {
 
 // ---------------------------------------------------------------- start
 applyBrand();
+applyCompact();
 renderCatFilter();
 renderCatalogList();
 $$("#viewSeg button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));

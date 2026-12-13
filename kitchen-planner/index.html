@@ -48,6 +48,36 @@
     </div>
   </header>
 
+  <!-- Tablet/phone layout: icon sidebar; each icon opens a panel over the views -->
+  <nav class="rail" id="rail">
+    <button data-panel="equip" title="Add equipment"><span class="ic">＋</span><span class="lb">Add</span></button>
+    <button data-panel="props" title="Selected unit / room"><span class="ic">✎</span><span class="lb">Edit</span></button>
+    <button data-panel="bom" title="Equipment list"><span class="ic">☰</span><span class="lb">List</span></button>
+    <button data-panel="menu" title="Project, blueprint, export, settings"><span class="ic">⋯</span><span class="lb">More</span></button>
+    <span class="rail-sep"></span>
+    <button data-rail="undo" title="Undo"><span class="ic">↶</span><span class="lb">Undo</span></button>
+    <button data-rail="redo" title="Redo"><span class="ic">↷</span><span class="lb">Redo</span></button>
+  </nav>
+  <div class="drawer" id="drawer">
+    <div class="drawer-head"><b id="drawerTitle"></b><button id="drawerClose" title="Close">✕</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+  <div id="menuPanel" class="menu-panel">
+    <div class="mp-group">Project</div>
+    <button data-go="projects">📁 Open / new project</button>
+    <button data-go="print" class="primary">🖨 Blueprint / PDF</button>
+    <div class="mp-group">Export</div>
+    <button data-go="png2d">Plan as PNG</button>
+    <button data-go="svg2d">Plan as SVG</button>
+    <button data-go="png3d">3D view as PNG</button>
+    <button data-go="bomcsv">Equipment list (CSV)</button>
+    <button data-go="json">Project file (.json)</button>
+    <button data-go="import">Import project file…</button>
+    <div class="mp-group">Setup</div>
+    <button data-go="catalog">📦 Manage catalog</button>
+    <button data-go="settings">⚙ Settings & backup</button>
+  </div>
+
   <aside class="left">
     <div class="panel-title">Equipment</div>
     <input id="catSearch" type="search" placeholder="Search name, SKU, size…">
@@ -84,6 +114,13 @@
       </div>
       <div id="view3d"></div>
     </section>
+    <div class="selbar" id="selBar">
+      <span class="selbar-name" id="selName"></span>
+      <button data-sel="rot" title="Rotate 90°">⟳</button>
+      <button data-sel="dup" title="Duplicate">⧉</button>
+      <button data-sel="edit" title="Edit size & position">✎</button>
+      <button data-sel="del" class="danger" title="Delete">🗑</button>
+    </div>
   </main>
 
   <aside class="right" id="props"></aside>
