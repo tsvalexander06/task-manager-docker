@@ -67,6 +67,9 @@ jobs:
           fi
           echo "source=$SRC | events: $(jq 'length' lot-size-calculator/calendar.json 2>/dev/null || echo '?') | bytes: $(wc -c < lot-size-calculator/calendar.json)"
 
+      - name: Add Kitchen Planner (served at /kitchen-planner/)
+        run: cp -r kitchen-planner lot-size-calculator/kitchen-planner
+
       - name: Upload app as Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
