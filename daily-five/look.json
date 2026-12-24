@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "today's 5 non-negotiable goals, each with a tick, and how many are left", "asked": "", "theme": false, "build": "groceries",
+"things": ["tally marks, four strokes and a slash", "a hand with five fingers", "a stamped card", "a padlock", "a page of a day planner", "a wax-free seal or stamp"],
+"ideas": [
+{"name": "Tally of five", "body": "four thick upright strokes and one slash across them, lime on deep green", "holds": "each stroke is one goal, solid when done; the slash is the fifth", "detail": "no paper, no chalk", "own": false, "ground": "#0F3D2E, #FFFFFF, #C6F24E, #1B5542; dark twin #0A2C21", "type": "rounded", "rows": "ring or filled check, then the goal", "fit": 5, "calm": false},
+{"name": "Five blocks", "body": "a tower of five wide blocks in cobalt on pale blue", "holds": "each block fills when its goal is done", "detail": "no rim or shine", "own": false, "ground": "#E3ECFF, #13204A, #2F5BFF; dark twin #0F1838", "type": "default", "rows": "the block itself carries the goal", "fit": 4, "calm": false},
+{"name": "Day card", "body": "a coral ticket with five punched holes along the top", "holds": "a hole is punched per goal done", "detail": "no perforation texture", "own": false, "ground": "#FF7A5C, #2A0F0A, #FFFFFF; dark twin #4A1B12", "type": "rounded", "rows": "number, goal, tick", "fit": 3, "calm": false},
+{"name": "Plain five", "body": "white card, ink text and one blue progress bar", "holds": "bar of five segments shows what is done", "detail": "no motif", "own": false, "ground": "#FFFFFF, #111111, #6B7280, #1F6FEB; dark twin #15171A", "type": "default", "rows": "ring, goal", "fit": 4, "calm": true}
+]}
