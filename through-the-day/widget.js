@@ -9,10 +9,10 @@ const ITEMS = [
   ["Discord ideas saved for tonight's recap, not traded"],
 ];
 
-// The look of Daily Five
+// Black with red details, the same in light and dark mode
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
-const INK = { light: "#321800", dark: "#FEEFE3" }, GRAY = { light: "#321800BF", dark: "#FEEFE3B8" }, ACCENT = { light: "#6B3900", dark: "#FFB578" };
-const GROUND = { light: "#FFC79B", dark: "#3C1E01" };
+const INK = "#FFFFFF", GRAY = "#FFFFFFB3", ACCENT = "#FF453A";
+const GROUND = "#000000";
 const faint = opacity => ({ color: INK, opacity });
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const base = { containerBackground: { linear: [GROUND, GROUND] }, tint: ACCENT, color: INK, design: "rounded", padding: { horizontal: 4, bottom: 4 }, align: "leading", spacing: 0, ...FULL };
@@ -28,7 +28,7 @@ widget = {
   },
   render(ctx) {
     const f = ctx.family, small = f === "small", done = ctx.state.done;
-    const reset = Button({ action: "reset", hidden: !done.length }, HStack({ height: 32, padding: { horizontal: small ? 8 : 12 }, clip: "capsule", border: { color: faint(0.3), width: 1 } }, t("Reset", 13, "semibold")));
+    const reset = Button({ action: "reset", hidden: !done.length }, HStack({ height: 32, padding: { horizontal: small ? 8 : 12 }, clip: "capsule", border: { color: ACCENT, width: 1 } }, t("Reset", 13, "semibold", { color: ACCENT })));
     if (small) { // too narrow for the list: the next open row, in full
       const next = ITEMS.findIndex((_, i) => !done.includes(i));
       return VStack(base, HStack({ spacing: 0, height: 32, maxWidth: "infinity" },

@@ -1,1 +1,20 @@
-{"skill": "e73a1e9e.d95d817b", "harness": "1.1", "name": "Through the day", "prompt": "A simple tick list for my phone, Through the day: tap to tick, tap again to untick, one small Reset. Ticks stay until I reset them. No other features. Use my wording exactly.", "look": {"level": 2, "style": "Tick rows", "idea": "Which checks are done, which are open", "hero": "The checks themselves, in full", "archetype": "color-coded list", "palette": "light orange, dark brown ink, as Daily Five", "type": "rounded, rows semibold, ticked rows regular"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": []}
+{
+ "skill": "e73a1e9e.2e428c8d",
+ "harness": "1.1",
+ "name": "Through the day",
+ "prompt": "A simple tick list for my phone, Through the day: tap to tick, tap again to untick, one small Reset. Ticks stay until I reset them. No other features. Use my wording exactly.",
+ "look": {
+  "level": 2,
+  "style": "Tick rows",
+  "idea": "Which checks are done, which are open",
+  "hero": "The checks themselves, in full",
+  "archetype": "color-coded list",
+  "palette": "black ground, white words, red ticks, headings and Reset",
+  "type": "rounded, rows semibold, ticked rows regular"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": []
+}
