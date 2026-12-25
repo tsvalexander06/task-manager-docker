@@ -1,0 +1,56 @@
+{
+ "level": 2,
+ "use": "personal",
+ "core": "11 checks in their exact wording, under 3 headings, each with a tick, and one small Reset",
+ "asked": "black with red details, simple, tick boxes only, same style as the iPhone version",
+ "theme": null,
+ "manner": null,
+ "play": false,
+ "build": "groceries",
+ "ideas": [
+  {
+   "name": "Plain ticks",
+   "body": "list: title, rows on black, red ticks",
+   "move": "dots",
+   "holds": "each row holds one check and its tick",
+   "own": true,
+   "ground": "#000000, #1C1C1E, #FFFFFF, #FF453A; dark twin the same",
+   "rows": "empty ring or red filled check, then the exact wording",
+   "fit": 5,
+   "calm": true
+  },
+  {
+   "name": "Red keys",
+   "body": "list: a red key per row",
+   "move": "keys",
+   "holds": "each row holds one check and its tick",
+   "own": true,
+   "ground": "#000000, #1C1C1E, #FFFFFF, #FF453A; dark twin the same",
+   "rows": "empty ring or red filled check, then the exact wording",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Candle rows",
+   "body": "list: a candle beside each group",
+   "move": "bars",
+   "holds": "each row holds one check and its tick",
+   "own": true,
+   "ground": "#000000, #1C1C1E, #FFFFFF, #FF453A; dark twin the same",
+   "rows": "empty ring or red filled check, then the exact wording",
+   "fit": 2,
+   "calm": false
+  },
+  {
+   "name": "Group bands",
+   "body": "split: one band per heading",
+   "move": "split",
+   "holds": "each row holds one check and its tick",
+   "own": true,
+   "ground": "#000000, #1C1C1E, #FFFFFF, #FF453A; dark twin the same",
+   "rows": "empty ring or red filled check, then the exact wording",
+   "fit": 3,
+   "calm": false
+  }
+ ]
+}
