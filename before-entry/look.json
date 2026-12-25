@@ -1,0 +1,66 @@
+{
+ "level": 2,
+ "use": "personal",
+ "core": "the 11 checks in their exact wording under their headings, each with a tick, and Reset",
+ "asked": "same style as Daily Five: light orange, brown ink, rounded; tick boxes only, nothing else",
+ "theme": false,
+ "build": "groceries",
+ "things": [
+  "tick box",
+  "pre-flight checklist",
+  "trading journal",
+  "clipboard",
+  "candles",
+  "traffic light"
+ ],
+ "ideas": [
+  {
+   "name": "Tick rows",
+   "body": "full rows on light orange, as in Daily Five",
+   "holds": "each row shows one check and its tick",
+   "detail": "no counts, no charts",
+   "own": false,
+   "ground": "#FFC79B, #321800, #6B3900; dark twin #3C1E01",
+   "type": "rounded",
+   "rows": "ring or filled check, then the wording",
+   "fit": 5,
+   "calm": true
+  },
+  {
+   "name": "Clipboard",
+   "body": "rows under one brown clip",
+   "holds": "each row shows one check and its tick",
+   "detail": "no counts, no charts",
+   "own": false,
+   "ground": "#FFC79B, #321800, #6B3900; dark twin #3C1E01",
+   "type": "rounded",
+   "rows": "ring or filled check, then the wording",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Pre-flight card",
+   "body": "rows with a dark band",
+   "holds": "each row shows one check and its tick",
+   "detail": "no counts, no charts",
+   "own": false,
+   "ground": "#FFC79B, #321800, #6B3900; dark twin #3C1E01",
+   "type": "rounded",
+   "rows": "ring or filled check, then the wording",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Tally rows",
+   "body": "rows with a tally mark each",
+   "holds": "each row shows one check and its tick",
+   "detail": "no counts, no charts",
+   "own": false,
+   "ground": "#FFC79B, #321800, #6B3900; dark twin #3C1E01",
+   "type": "rounded",
+   "rows": "ring or filled check, then the wording",
+   "fit": 2,
+   "calm": false
+  }
+ ]
+}
